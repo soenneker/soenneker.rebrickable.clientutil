@@ -15,17 +15,16 @@ namespace Soenneker.Rebrickable.ClientUtil;
 public sealed class RebrickableClientUtil : IRebrickableClientUtil
 {
     private readonly AsyncSingleton<RebrickableOpenApiClient> _client;
-    private readonly IRebrickableHttpClient _httpClientUtil;
 
     public RebrickableClientUtil(IRebrickableHttpClient httpClientUtil, IConfiguration _)
     {
-        _httpClientUtil = httpClientUtil;
-        _client = new AsyncSingleton<RebrickableOpenApiClient>(CreateClient);
+        _client = new AsyncSingleton<RebrickableOpenApiClient>(httpClientUtil, CreateClient);
     }
 
-    private async ValueTask<RebrickableOpenApiClient> CreateClient(CancellationToken token)
+    private static async ValueTask<RebrickableOpenApiClient> CreateClient(object state, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(token).NoSync();
+        var httpClientUtil = (IRebrickableHttpClient)state;
+        HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
         var requestAdapter = new HttpClientRequestAdapter(new Microsoft.Kiota.Abstractions.Authentication.AnonymousAuthenticationProvider(), httpClient: httpClient)
         {
