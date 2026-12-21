@@ -1,3 +1,4 @@
+using Microsoft.Kiota.Abstractions.Authentication;
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Kiota.Http.HttpClientLibrary;
 using Soenneker.Extensions.ValueTask;
@@ -14,6 +15,7 @@ namespace Soenneker.Rebrickable.ClientUtil;
 /// <inheritdoc cref="IRebrickableClientUtil" />
 public sealed class RebrickableClientUtil : IRebrickableClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<RebrickableOpenApiClient> _client;
 
     public RebrickableClientUtil(IRebrickableHttpClient httpClientUtil, IConfiguration _)
@@ -26,7 +28,7 @@ public sealed class RebrickableClientUtil : IRebrickableClientUtil
         var httpClientUtil = (IRebrickableHttpClient)state;
         HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new Microsoft.Kiota.Abstractions.Authentication.AnonymousAuthenticationProvider(), httpClient: httpClient)
+        var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
         {
             BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
         };
